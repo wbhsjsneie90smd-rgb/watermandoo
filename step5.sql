@@ -3,8 +3,8 @@
 -- 실행 순서: step2 → step3 → step3b → step4 → step5
 -- Supabase 대시보드의 SQL Editor에서 한 번에 실행하세요. 여러 번 실행해도 안전해요.
 --
--- ⚠️ 실행 전에 아래 1)번의 admin_email 값을 본인의 관리자 이메일로 바꿔야 해요.
---    바꾸지 않으면 오류가 나면서 멈춰요. (관리자 권한을 잃지 않게 하는 안전장치예요.)
+-- ⚠️ 실행 전에 아래 1)번의 'YOUR_ADMIN_EMAIL@example.com'을 본인의 관리자 이메일로 바꿔야 해요.
+--    바꾸지 않으면 "division by zero" 오류가 나면서 멈춰요. (관리자 권한을 잃지 않게 하는 안전장치예요.)
 -- ============================================================
 
 
@@ -21,20 +21,15 @@ create table if not exists public.admins (
 alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;
 
-do $$
-declare
-  admin_email text := 'YOUR_ADMIN_EMAIL@example.com';   -- ← 이 줄의 이메일을 바꾸세요
-  admin_id uuid;
-begin
-  if admin_email = 'YOUR_ADMIN_EMAIL@example.com' then
-    raise exception '관리자 이메일을 먼저 바꿔주세요. (step5.sql의 admin_email 값)';
-  end if;
-  select id into admin_id from auth.users where email = admin_email;
-  if admin_id is null then
-    raise exception '이 이메일로 가입한 사용자가 없어요: %', admin_email;
-  end if;
-  insert into public.admins (user_id) values (admin_id) on conflict do nothing;
-end $$;
+-- ▼▼▼ 여기의 이메일만 본인의 관리자 이메일로 바꾸세요 (작은따옴표는 그대로 두세요) ▼▼▼
+insert into public.admins (user_id)
+select id from auth.users where email = 'YOUR_ADMIN_EMAIL@example.com'
+on conflict do nothing;
+-- ▲▲▲ 여기까지 ▲▲▲
+
+-- 관리자가 한 명도 등록되지 않았다면(이메일을 안 바꿨거나 잘못 적은 경우) 여기서 멈춰요.
+-- 관리자 권한을 잃지 않게 하는 안전장치예요. "division by zero" 오류가 보이면 위 이메일을 확인하세요.
+select 1 / count(*) as admin_count_check from public.admins;
 
 -- 기존 함수를 "이메일 비교"에서 "admins 표에 있는지 확인"으로 바꿔요.
 -- step4의 정책·함수들은 모두 is_admin()을 쓰므로 그대로 동작해요.
