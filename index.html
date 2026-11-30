@@ -319,6 +319,8 @@
         .msg-row.me .msg-bubble { background: linear-gradient(135deg, #a855f7 0%, #c084fc 100%); color: #ffffff; border-bottom-right-radius: 4px; }
         .msg-row.them .msg-bubble { background: #ffffff; color: #4a5568; border: 1px solid #f3e8ff; border-bottom-left-radius: 4px; }
         .msg-time { font-size: 10px; color: #a78bfa; margin-top: 2px; }
+        .msg-del-btn { background: none; border: none; color: #a78bfa; font-size: 10px; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline; font-family: inherit; }
+        .msg-bubble.deleted { background: #f3f4f6 !important; color: #6b7280 !important; font-style: italic; border: 1px dashed #d1d5db !important; }
         .chat-notice { font-size: 12px; color: #7e22ce; background: #f3e8ff; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; line-height: 1.5; text-align: center; }
         .chat-input-row { display: flex; gap: 8px; margin-top: 10px; align-items: flex-end; }
         .chat-input-row textarea { flex: 1; min-height: 44px; max-height: 110px; padding: 10px 14px; border: 1px solid #f3e8ff; border-radius: 14px; background: #faf5ff; font-size: 14px; font-family: inherit; outline: none; resize: none; color: #4a5568; }
@@ -823,6 +825,16 @@
     </div>
 
     <!-- Report Modal -->
+    <div class="modal-overlay" id="msg-delete-modal">
+        <div class="modal-card" style="max-width: 340px;">
+            <h3 style="color: #6b21a8; font-size: 16px; margin-bottom: 6px;">메시지 삭제</h3>
+            <div class="hint" id="msg-delete-desc" style="margin-bottom: 12px;"></div>
+            <button type="button" class="btn btn-secondary" id="msg-delete-me" onclick="runMessageDelete('me')">나에게서만 삭제</button>
+            <button type="button" class="btn btn-primary" id="msg-delete-all" onclick="runMessageDelete('all')" style="margin-top: 8px;">모두에게서 삭제</button>
+            <button type="button" class="btn btn-secondary" onclick="closeMessageDelete()" style="margin-top: 8px;">취소</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="level-guide-modal">
         <div class="modal-card" style="max-width: 420px; text-align: left; max-height: 80vh; overflow-y: auto;">
             <h3 style="color: #6b21a8; font-size: 16px; margin-bottom: 6px;">기술 레벨 기준</h3>
@@ -903,6 +915,9 @@
         let friendBusy = false;
         let lastConvList = [];           // my_conversations() 결과
         let messagesTab = 'chats';
+        let msgDeleteSupported = null;    // 서버에 메시지 삭제 기능(step8.sql)이 있는지: null=아직 모름
+        let msgDeleteTarget = null;
+        let msgDeleteBusy = false;
         let chat = null;                 // 열려 있는 대화 상태
         let chatTimer = null;
         let chatSending = false;
@@ -1293,6 +1308,8 @@
             if (/not authorized/i.test(msg)) return '지금은 이 이메일로 메일을 보낼 수 없어요. 서버의 메일 발송 설정이 필요합니다.';
             if (/rate_limit/.test(msg)) return '너무 빠르게 요청하고 있어요. 잠시 뒤에 다시 시도해주세요.';
             if (/'(theme|layout)' column|column.*(theme|layout)/i.test(msg)) return '디자인 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step5.sql)을 적용하면 사용할 수 있어요.';
+            if (/hide_message|delete_message_for_all/i.test(msg)) return (err && (err.code === 'PGRST202' || err.code === '42883' || /Could not find|does not exist/i.test(msg))) ? '메시지 삭제 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step8.sql)을 적용하면 사용할 수 있어요.' : '삭제할 수 없는 메시지예요.';
+            if (/message_not_found/.test(msg)) return '삭제할 수 없는 메시지예요. 이미 삭제됐거나 내 메시지가 아닐 수 있어요.';
             if (/portfolios_theme_check|'design' column|column.*design/i.test(msg)) return '새 디자인 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step7.sql)을 적용하면 사용할 수 있어요.';
             if (/'skill_evidence' column|column.*skill_evidence/i.test(msg)) return '기술 근거 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step6.sql)을 적용하면 사용할 수 있어요.';
             if (/skill_endorsements/i.test(msg) && (err && (err.code === '42501' || /row-level security/i.test(msg)))) return '친구만 기술 레벨을 확인할 수 있어요.';
@@ -2972,15 +2989,34 @@
             const isFreshConv = target.conv.id !== prevConvId;
             const lastId = (!isFreshConv && target.messages.length > 0) ? target.messages[target.messages.length - 1].id : 0;
 
-            let q = sb.from('messages').select('id, sender_id, body, created_at, read_at')
-                .eq('conversation_id', target.conv.id).order('id', { ascending: true });
-            if (lastId > 0) q = q.gt('id', lastId);
-            const { data, error } = await q;
+            // 삭제 기능(step8.sql)이 서버에 없어도 대화는 그대로 되도록, 열이 없으면 예전 방식으로 다시 시도한다.
+            const buildQ = cols => {
+                let q = sb.from('messages').select(cols).eq('conversation_id', target.conv.id).order('id', { ascending: true });
+                if (lastId > 0) q = q.gt('id', lastId);
+                return q;
+            };
+            let res = await buildQ(msgDeleteSupported === false ? 'id, sender_id, body, created_at, read_at' : 'id, sender_id, body, created_at, read_at, deleted_at');
+            if (res.error && msgDeleteSupported !== false && /deleted_at/i.test(res.error.message || '')) {
+                msgDeleteSupported = false;
+                res = await buildQ('id, sender_id, body, created_at, read_at');
+            } else if (!res.error && msgDeleteSupported === null) {
+                msgDeleteSupported = true;
+            }
+            const { data, error } = res;
             if (error) throw error;
             if (chat !== target) return;
 
             const rows = data || [];
             target.messages = lastId > 0 ? target.messages.concat(rows) : rows;
+
+            // 상대가 '모두에게서 삭제'한 메시지는 새로 온 행이 아니라서 따로 확인해서 반영한다.
+            if (msgDeleteSupported === true && lastId > 0 && target.messages.length > 0) {
+                const del = await sb.from('messages').select('id').eq('conversation_id', target.conv.id).not('deleted_at', 'is', null);
+                if (!del.error && chat === target) {
+                    const ids = new Set((del.data || []).map(r => r.id));
+                    target.messages.forEach(m => { if (ids.has(m.id) && !m.deleted_at) { m.deleted_at = new Date().toISOString(); m.body = '삭제된 메시지입니다'; } });
+                }
+            }
 
             const unread = target.messages.filter(m => m.sender_id !== me && !m.read_at);
             if (unread.length > 0) {
@@ -3026,7 +3062,7 @@
             document.getElementById('chat-input-row').classList.toggle('hidden', !canSend);
 
             const last = chat.messages[chat.messages.length - 1];
-            const key = `${chat.messages.length}:${last ? last.id : 0}`;
+            const key = `${chat.messages.length}:${last ? last.id : 0}:${chat.messages.filter(m => m.deleted_at).length}:${msgDeleteSupported}`;
             if (key === chat.renderedKey) return;   // 변화 없으면 다시 그리지 않음 (스크롤/입력 유지)
             chat.renderedKey = key;
 
@@ -3039,15 +3075,68 @@
                 const row = document.createElement('div');
                 row.className = 'msg-row ' + (m.sender_id === me ? 'me' : 'them');
                 const bubble = document.createElement('div');
-                bubble.className = 'msg-bubble';
-                bubble.textContent = m.body;
+                bubble.className = 'msg-bubble' + (m.deleted_at ? ' deleted' : '');
+                bubble.textContent = m.deleted_at ? '삭제된 메시지입니다' : m.body;
                 const time = document.createElement('div');
                 time.className = 'msg-time';
                 time.textContent = formatTime(m.created_at);
+                if (msgDeleteSupported !== false) {
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'msg-del-btn';
+                    del.textContent = '삭제';
+                    del.setAttribute('aria-label', '메시지 삭제');
+                    del.onclick = () => openMessageDelete(m.id);
+                    time.appendChild(del);
+                }
                 row.appendChild(bubble); row.appendChild(time);
                 box.appendChild(row);
             });
             box.scrollTop = box.scrollHeight;
+        }
+
+        // ====== 메시지 삭제 ======
+        function openMessageDelete(id) {
+            if (!chat) return;
+            const m = chat.messages.find(x => x.id === id);
+            if (!m) return;
+            msgDeleteTarget = id;
+            const mine = m.sender_id === currentUser.id;
+            document.getElementById('msg-delete-all').classList.toggle('hidden', !mine || !!m.deleted_at);
+            document.getElementById('msg-delete-desc').textContent = mine
+                ? (m.deleted_at ? '이미 모두에게서 삭제된 메시지예요. 내 화면에서 지울 수 있어요.' : '"나에게서만 삭제"는 내 화면에서만 지워요. "모두에게서 삭제"는 상대 화면에서도 내용이 지워져요.')
+                : '내 화면에서만 지워져요. 상대방에게는 그대로 남아 있어요.';
+            document.getElementById('msg-delete-modal').classList.add('active');
+        }
+        function closeMessageDelete() {
+            document.getElementById('msg-delete-modal').classList.remove('active');
+            msgDeleteTarget = null;
+        }
+        async function runMessageDelete(mode) {
+            if (!chat || msgDeleteTarget === null || msgDeleteBusy) return;
+            const id = msgDeleteTarget;
+            msgDeleteBusy = true;
+            try {
+                const { error } = await sb.rpc(mode === 'all' ? 'delete_message_for_all' : 'hide_message', { p_id: id });
+                if (error) throw error;
+                closeMessageDelete();
+                if (mode === 'all') {
+                    const m = chat.messages.find(x => x.id === id);
+                    if (m) { m.deleted_at = new Date().toISOString(); m.body = '삭제된 메시지입니다'; }
+                    showToast('모두에게서 삭제했어요.');
+                } else {
+                    chat.messages = chat.messages.filter(x => x.id !== id);
+                    showToast('내 화면에서 삭제했어요.');
+                }
+                chat.renderedKey = null;
+                renderChat();
+                refreshBadges();
+            } catch (err) {
+                closeMessageDelete();
+                showModal(friendlyError(err));
+            } finally {
+                msgDeleteBusy = false;
+            }
         }
 
         function chatKeydown(e) {
