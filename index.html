@@ -158,6 +158,32 @@
         #portfolio-view-section[data-theme="mint"]   { --pv-accent: #10b981; --pv-strong: #065f46; --pv-mid: #047857; --pv-soft: #ecfdf5; --pv-line: #d1fae5; --pv-tag: #d1fae5; --pv-tagline: #a7f3d0; --pv-ring: #6ee7b7; }
         #portfolio-view-section[data-theme="sky"]    { --pv-accent: #0ea5e9; --pv-strong: #075985; --pv-mid: #0369a1; --pv-soft: #f0f9ff; --pv-line: #e0f2fe; --pv-tag: #e0f2fe; --pv-tagline: #bae6fd; --pv-ring: #7dd3fc; }
         #portfolio-view-section[data-theme="sunset"] { --pv-accent: #f97316; --pv-strong: #9a3412; --pv-mid: #c2410c; --pv-soft: #fff7ed; --pv-line: #ffedd5; --pv-tag: #ffedd5; --pv-tagline: #fed7aa; --pv-ring: #fdba74; }
+        #portfolio-view-section[data-theme="rose"]   { --pv-accent: #e11d48; --pv-strong: #881337; --pv-mid: #be123c; --pv-soft: #fff1f2; --pv-line: #ffe4e6; --pv-tag: #ffe4e6; --pv-tagline: #fecdd3; --pv-ring: #fda4af; }
+        #portfolio-view-section[data-theme="gold"]   { --pv-accent: #b45309; --pv-strong: #78350f; --pv-mid: #92400e; --pv-soft: #fffbeb; --pv-line: #fef3c7; --pv-tag: #fef3c7; --pv-tagline: #fde68a; --pv-ring: #fcd34d; }
+        #portfolio-view-section[data-theme="forest"] { --pv-accent: #15803d; --pv-strong: #14532d; --pv-mid: #166534; --pv-soft: #f0fdf4; --pv-line: #dcfce7; --pv-tag: #dcfce7; --pv-tagline: #bbf7d0; --pv-ring: #86efac; }
+        #portfolio-view-section[data-theme="ocean"]  { --pv-accent: #0f766e; --pv-strong: #134e4a; --pv-mid: #115e59; --pv-soft: #f0fdfa; --pv-line: #ccfbf1; --pv-tag: #ccfbf1; --pv-tagline: #99f6e4; --pv-ring: #5eead4; }
+        #portfolio-view-section[data-theme="mono"]   { --pv-accent: #374151; --pv-strong: #111827; --pv-mid: #1f2937; --pv-soft: #f9fafb; --pv-line: #e5e7eb; --pv-tag: #f3f4f6; --pv-tagline: #d1d5db; --pv-ring: #9ca3af; }
+        /* 글꼴 */
+        #portfolio-view-section[data-font="gowun"]   { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+        #portfolio-view-section[data-font="myeongjo"] { font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; }
+        #portfolio-view-section[data-font="jua"]     { font-family: 'Jua', 'Noto Sans KR', sans-serif; }
+        #portfolio-view-section[data-font="hand"]    { font-family: 'Gaegu', 'Noto Sans KR', sans-serif; font-size: 1.08em; }
+        /* 카드 모양 */
+        #portfolio-view-section[data-card="square"] .section-box { border-radius: 2px; }
+        #portfolio-view-section[data-card="pill"] .section-box { border-radius: 28px; padding-left: 22px; padding-right: 22px; }
+        #portfolio-view-section[data-card="outline"] .section-box { background: transparent; border: 2px solid var(--pv-ring); border-radius: 10px; }
+        #portfolio-view-section[data-card="float"] .section-box { background: #ffffff; border-color: transparent; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09); }
+        /* 배경 무늬 */
+        #portfolio-view-section[data-pattern="dots"]    { background-image: radial-gradient(var(--pv-ring) 1.2px, transparent 1.4px); background-size: 18px 18px; }
+        #portfolio-view-section[data-pattern="grid"]    { background-image: linear-gradient(var(--pv-line) 1px, transparent 1px), linear-gradient(90deg, var(--pv-line) 1px, transparent 1px); background-size: 22px 22px; }
+        #portfolio-view-section[data-pattern="stripes"] { background-image: repeating-linear-gradient(45deg, var(--pv-soft) 0, var(--pv-soft) 10px, #ffffff 10px, #ffffff 20px); }
+        #portfolio-view-section[data-pattern="glow"]    { background-image: radial-gradient(circle at 15% 0%, var(--pv-tagline), transparent 55%), radial-gradient(circle at 100% 100%, var(--pv-line), transparent 50%); }
+        #view-cover { height: 140px; border-radius: 14px; margin-bottom: 14px; background-size: cover; background-position: center; background-color: var(--pv-line); }
+        .design-group { border: 1px solid #f3e8ff; background: #faf5ff; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+        .design-group > .group-title { font-weight: 700; color: #6b21a8; font-size: 14px; margin-bottom: 8px; }
+        .design-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+        .design-row input[type=color] { width: 44px; height: 34px; padding: 0; border: 1px solid #e9d5ff; border-radius: 8px; background: #fff; cursor: pointer; }
+        #pf-cover-preview { width: 100%; max-height: 110px; object-fit: cover; border-radius: 10px; margin-top: 8px; display: none; }
         #portfolio-view-section .portfolio-header { border-bottom-color: var(--pv-line); }
         #portfolio-view-section .portfolio-header h2 { color: var(--pv-strong); }
         #portfolio-view-section .profile-img-preview { border-color: var(--pv-ring); background-color: var(--pv-soft); }
@@ -168,7 +194,7 @@
         #portfolio-view-section[data-layout="grid"] #view-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
         #portfolio-view-section[data-layout="grid"] #view-sections .section-box { margin-bottom: 0; min-width: 0; }
         #portfolio-view-section[data-layout="grid"] #view-sections .section-box:nth-child(-n+2) { grid-column: 1 / -1; }
-        #portfolio-view-section:not([data-theme="lavender"]) .section-box p { color: var(--pv-strong); }
+        #portfolio-view-section:not([data-theme="lavender"]) .section-box p, #portfolio-view-section[data-custom="1"] .section-box p { color: var(--pv-strong); }
         #portfolio-view-section[data-layout="minimal"] #view-sections .section-box { background: transparent; border: none; border-bottom: 1px solid var(--pv-tagline); border-radius: 0; padding: 14px 2px; margin-bottom: 0; }
         #portfolio-view-section[data-layout="minimal"] #view-sections .section-box h3 { font-size: 14px; letter-spacing: 0.3px; }
         @media (max-width: 560px) { #portfolio-view-section[data-layout="grid"] #view-sections { grid-template-columns: 1fr; } }
@@ -585,19 +611,52 @@
                         <option value="기타">기타</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>디자인 색상</label>
+                <div class="design-group">
+                    <div class="group-title">🎨 포트폴리오 디자인</div>
+                    <label>색상 테마</label>
                     <div id="pf-theme-picker" class="theme-picker"></div>
                     <input type="hidden" id="pf-theme" value="lavender">
-                </div>
-                <div class="form-group">
-                    <label>디자인 배치</label>
+                    <div class="design-row">
+                        <span style="font-size:13px; color:#6b21a8;">직접 색 고르기</span>
+                        <input type="color" id="pf-custom-color" value="#a855f7" onchange="onCustomColorPick()" aria-label="직접 고른 대표 색">
+                        <button type="button" class="pill-btn" id="pf-custom-reset" onclick="resetCustomColor()" style="padding:4px 10px; font-size:12px;">테마 색 사용</button>
+                    </div>
+                    <div class="hint">고른 색으로 어울리는 연한 색과 진한 글자색이 자동으로 만들어져서 글씨가 읽기 어려워지지 않아요.</div>
+                    <label style="margin-top:12px; display:block;">배치</label>
                     <select id="pf-layout">
                         <option value="classic">차곡차곡 (기본)</option>
                         <option value="grid">2열 카드</option>
                         <option value="minimal">심플 라인</option>
                     </select>
-                    <div class="hint">다른 사람이 내 포트폴리오를 볼 때 이 색상과 배치로 보여요.</div>
+                    <label style="margin-top:12px; display:block;">글꼴</label>
+                    <select id="pf-font">
+                        <option value="">기본 (Noto Sans)</option>
+                        <option value="gowun">고운돋움 (부드러운)</option>
+                        <option value="myeongjo">나눔명조 (단정한)</option>
+                        <option value="jua">주아 (둥글둥글)</option>
+                        <option value="hand">개구 (손글씨)</option>
+                    </select>
+                    <label style="margin-top:12px; display:block;">카드 모양</label>
+                    <select id="pf-card">
+                        <option value="">둥근 카드 (기본)</option>
+                        <option value="square">각진 카드</option>
+                        <option value="pill">아주 둥근 카드</option>
+                        <option value="outline">테두리만</option>
+                        <option value="float">떠 있는 카드</option>
+                    </select>
+                    <label style="margin-top:12px; display:block;">배경 무늬</label>
+                    <select id="pf-pattern">
+                        <option value="">없음 (기본)</option>
+                        <option value="dots">물방울 점</option>
+                        <option value="grid">모눈</option>
+                        <option value="stripes">줄무늬</option>
+                        <option value="glow">은은한 빛</option>
+                    </select>
+                    <label style="margin-top:12px; display:block;">커버 이미지 (선택)</label>
+                    <input type="file" id="pf-cover-file" accept="image/*" onchange="onCoverPick(event)">
+                    <img id="pf-cover-preview" alt="커버 이미지 미리보기">
+                    <div class="design-row"><button type="button" class="pill-btn danger" id="pf-cover-remove" onclick="removeCover()" style="padding:4px 10px; font-size:12px; display:none;">커버 이미지 지우기</button></div>
+                    <div class="hint">포트폴리오 맨 위에 넓게 보여요. 사진은 자동으로 줄여서 올려요. 다른 사람에게 불쾌감을 주는 이미지는 신고될 수 있어요.</div>
                 </div>
                 <div class="form-group">
                     <label>연락처</label>
@@ -645,6 +704,7 @@
 
         <!-- Portfolio View Section -->
         <div id="portfolio-view-section" class="hidden portfolio-view">
+            <div id="view-cover" class="hidden" role="img" aria-label="커버 이미지"></div>
             <div class="portfolio-header">
                 <div class="profile-flex">
                     <img id="view-profile-img" src="" alt="" class="profile-img-preview" style="display:none;">
@@ -811,8 +871,81 @@
             { key: 'pink',     label: '핑크',   color: '#ec4899' },
             { key: 'mint',     label: '민트',   color: '#10b981' },
             { key: 'sky',      label: '하늘',   color: '#0ea5e9' },
-            { key: 'sunset',   label: '노을',   color: '#f97316' }
+            { key: 'sunset',   label: '노을',   color: '#f97316' },
+            { key: 'rose',     label: '로즈',   color: '#e11d48' },
+            { key: 'gold',     label: '골드',   color: '#b45309' },
+            { key: 'forest',   label: '숲',     color: '#15803d' },
+            { key: 'ocean',    label: '바다',   color: '#0f766e' },
+            { key: 'mono',     label: '모노',   color: '#374151' }
         ];
+        const PF_FONTS = { gowun: 'Gowun+Dodum', myeongjo: 'Nanum+Myeongjo', jua: 'Jua', hand: 'Gaegu' };
+        const PF_CARDS = ['square', 'pill', 'outline', 'float'];
+        const PF_PATTERNS = ['dots', 'grid', 'stripes', 'glow'];
+        const PF_BASE_THEMES = ['lavender', 'pink', 'mint', 'sky', 'sunset'];   // step5.sql만 적용돼도 저장 가능한 테마
+        let pendingCoverBlob = null;      // 새로 고른 커버 이미지(업로드 대기)
+        let coverRemoved = false;
+        let currentCoverUrl = '';
+        const loadedFonts = new Set();
+
+        // 글꼴은 고른 사람이 있을 때만 불러온다(첫 화면 속도 보호)
+        function ensureFont(key) {
+            if (!PF_FONTS[key] || loadedFonts.has(key)) return;
+            loadedFonts.add(key);
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = 'https://fonts.googleapis.com/css2?family=' + PF_FONTS[key] + '&display=swap';
+            document.head.appendChild(l);
+        }
+
+        // 커버 주소 검증: 이 프로젝트 저장소의 https 주소만 허용
+        function safeCoverUrl(u) {
+            const x = String(u || '');
+            if (x.length > 400 || !x.startsWith(SUPABASE_URL + '/storage/')) return '';
+            return /^https:\/\/[^\s"'()<>\\]+$/.test(x) ? x : '';
+        }
+
+        function hexToHsl(hex) {
+            const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+            if (!m) return null;
+            const n = parseInt(m[1], 16);
+            const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+            let h = 0;
+            if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+            const l = (mx + mn) / 2;
+            const sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+            return { h: Math.round(h), s: Math.round(sat * 100) };
+        }
+        // 고른 색에서 팔레트를 만든다. 글자색은 항상 어둡게, 배경은 항상 밝게 고정해서 대비를 지킨다.
+        function buildCustomPalette(hex) {
+            const c = hexToHsl(hex);
+            if (!c) return null;
+            const s = Math.min(c.s, 85);
+            const f = (sat, l) => `hsl(${c.h}, ${sat}%, ${l}%)`;
+            return {
+                '--pv-accent': f(Math.max(s, 25), 42),
+                '--pv-strong': f(Math.min(s, 70), 22),
+                '--pv-mid': f(Math.min(s, 70), 30),
+                '--pv-soft': f(Math.min(s + 10, 90), 97),
+                '--pv-line': f(Math.min(s + 10, 90), 93),
+                '--pv-tag': f(Math.min(s + 10, 90), 93),
+                '--pv-tagline': f(Math.min(s + 10, 90), 85),
+                '--pv-ring': f(Math.min(s + 10, 90), 72)
+            };
+        }
+        const PV_VARS = ['--pv-accent', '--pv-strong', '--pv-mid', '--pv-soft', '--pv-line', '--pv-tag', '--pv-tagline', '--pv-ring'];
+
+        // 서버에서 읽은 design 값을 안전한 형태로 정리
+        function normalizeDesign(d) {
+            const o = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+            return {
+                font: PF_FONTS[o.font] ? o.font : '',
+                card: PF_CARDS.includes(o.card) ? o.card : '',
+                pattern: PF_PATTERNS.includes(o.pattern) ? o.pattern : '',
+                custom: /^#[0-9a-f]{6}$/i.test(o.custom || '') ? o.custom.toLowerCase() : '',
+                cover: safeCoverUrl(o.cover)
+            };
+        }
         const PF_LAYOUTS = ['classic', 'grid', 'minimal'];
         const CATEGORIES = ['프론트엔드', '백엔드', '앱/모바일', '디자인', '기획/PM', '데이터/AI', '마케팅', '기타'];
         let exploreCategory = '';
@@ -1081,6 +1214,7 @@
                 commentCount: row.comment_count || 0,
                 isSuspended: !!row.is_suspended,
                 skillEvidence: (row.skill_evidence && typeof row.skill_evidence === 'object' && !Array.isArray(row.skill_evidence)) ? row.skill_evidence : {},
+                design: normalizeDesign(row.design),
                 theme: PF_THEMES.some(t => t.key === row.theme) ? row.theme : 'lavender',
                 layout: PF_LAYOUTS.includes(row.layout) ? row.layout : 'classic',
                 createdAt: row.created_at || ''
@@ -1114,6 +1248,7 @@
             if (/not authorized/i.test(msg)) return '지금은 이 이메일로 메일을 보낼 수 없어요. 서버의 메일 발송 설정이 필요합니다.';
             if (/rate_limit/.test(msg)) return '너무 빠르게 요청하고 있어요. 잠시 뒤에 다시 시도해주세요.';
             if (/'(theme|layout)' column|column.*(theme|layout)/i.test(msg)) return '디자인 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step5.sql)을 적용하면 사용할 수 있어요.';
+            if (/portfolios_theme_check|'design' column|column.*design/i.test(msg)) return '새 디자인 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step7.sql)을 적용하면 사용할 수 있어요.';
             if (/'skill_evidence' column|column.*skill_evidence/i.test(msg)) return '기술 근거 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step6.sql)을 적용하면 사용할 수 있어요.';
             if (/skill_endorsements/i.test(msg) && (err && (err.code === '42501' || /row-level security/i.test(msg)))) return '친구만 기술 레벨을 확인할 수 있어요.';
             if (/rate limit|too many/i.test(msg) || (err && err.status === 429)) return '요청이 너무 많아요. 잠시 후 다시 시도해주세요.';
@@ -1579,6 +1714,16 @@
             document.getElementById('pf-category').value = v('category');
             setThemeSelection(p && p.theme ? p.theme : 'lavender');
             document.getElementById('pf-layout').value = (p && p.layout) ? p.layout : 'classic';
+            const dz = normalizeDesign(p && p.design);
+            document.getElementById('pf-font').value = dz.font;
+            document.getElementById('pf-card').value = dz.card;
+            document.getElementById('pf-pattern').value = dz.pattern;
+            document.getElementById('pf-custom-color').value = dz.custom || '#a855f7';
+            document.getElementById('pf-custom-color').dataset.active = dz.custom ? '1' : '';
+            if (dz.custom) onCustomColorPick();
+            pendingCoverBlob = null; coverRemoved = false; currentCoverUrl = dz.cover;
+            document.getElementById('pf-cover-file').value = '';
+            showCoverPreview(dz.cover);
             document.getElementById('pf-contact').value = v('contact');
             document.getElementById('pf-intro').value = v('intro');
             document.getElementById('pf-skills').value = v('skills');
@@ -1589,6 +1734,40 @@
             document.getElementById('pf-certificates').value = v('certificates');
             document.getElementById('pf-awards').value = v('awards');
             document.getElementById('pf-notes').value = v('notes');
+        }
+
+        function onCustomColorPick() {
+            const el = document.getElementById('pf-custom-color');
+            el.dataset.active = '1';
+            document.querySelectorAll('#pf-theme-picker .theme-swatch').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
+        }
+        function resetCustomColor() {
+            document.getElementById('pf-custom-color').dataset.active = '';
+            setThemeSelection(document.getElementById('pf-theme').value || 'lavender');
+        }
+        function showCoverPreview(src) {
+            const img = document.getElementById('pf-cover-preview');
+            if (src) { img.src = src; img.style.display = 'block'; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+            document.getElementById('pf-cover-remove').style.display = src ? 'inline-block' : 'none';
+        }
+        async function onCoverPick(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { showModal('이미지 파일만 선택할 수 있어요.'); event.target.value = ''; return; }
+            try {
+                const blob = await resizeImageToBlob(file, 1200);
+                if (blob.size > 600 * 1024) { showModal('커버 이미지가 너무 커요. 더 단순한 사진을 골라 주세요.'); event.target.value = ''; return; }
+                pendingCoverBlob = blob; coverRemoved = false;
+                showCoverPreview(URL.createObjectURL(blob));
+            } catch (err) {
+                pendingCoverBlob = null;
+                showModal(err.message || '이미지를 처리하지 못했어요.');
+            }
+        }
+        function removeCover() {
+            pendingCoverBlob = null; coverRemoved = true;
+            document.getElementById('pf-cover-file').value = '';
+            showCoverPreview('');
         }
 
         function buildThemePicker() {
@@ -1602,7 +1781,7 @@
                 b.dataset.theme = t.key;
                 b.title = t.label;
                 b.setAttribute('aria-label', t.label + ' 색상');
-                b.onclick = () => setThemeSelection(t.key);
+                b.onclick = () => { document.getElementById('pf-custom-color').dataset.active = ''; setThemeSelection(t.key); };
                 box.appendChild(b);
             });
         }
@@ -1657,6 +1836,17 @@
                     }
                 }
 
+                // 커버 이미지 업로드/삭제
+                let coverUrl = currentCoverUrl;
+                const oldCoverPath = coverUrl ? avatarPathFromUrl(coverUrl) : null;
+                if (pendingCoverBlob) {
+                    const cpath = `${currentUser.id}/cover-${Date.now()}.jpg`;
+                    const { error: cErr } = await sb.storage.from('avatars').upload(cpath, pendingCoverBlob, { contentType: 'image/jpeg' });
+                    if (cErr) throw cErr;
+                    coverUrl = sb.storage.from('avatars').getPublicUrl(cpath).data.publicUrl;
+                } else if (coverRemoved) {
+                    coverUrl = '';
+                }
                 const skillsStr = document.getElementById('pf-skills').value.trim();
                 const row = {
                     user_id: currentUser.id,
@@ -1681,6 +1871,15 @@
                 // (서버 설정 step5.sql을 아직 적용하지 않았어도 기본 디자인 사용자는 저장이 막히지 않는다.)
                 const chosenTheme = document.getElementById('pf-theme').value || 'lavender';
                 const chosenLayout = document.getElementById('pf-layout').value || 'classic';
+                const cc = document.getElementById('pf-custom-color');
+                const design = {};
+                const fFont = document.getElementById('pf-font').value; if (fFont) design.font = fFont;
+                const fCard = document.getElementById('pf-card').value; if (fCard) design.card = fCard;
+                const fPat = document.getElementById('pf-pattern').value; if (fPat) design.pattern = fPat;
+                if (cc.dataset.active) design.custom = cc.value.toLowerCase();
+                if (coverUrl) design.cover = coverUrl;
+                const hadDesign = !!(myPortfolio && myPortfolio.design && Object.values(myPortfolio.design).some(Boolean));
+                if (Object.keys(design).length > 0 || hadDesign) row.design = design;
                 if (chosenTheme !== 'lavender' || (myPortfolio && myPortfolio.theme && myPortfolio.theme !== 'lavender')) row.theme = chosenTheme;
                 if (chosenLayout !== 'classic' || (myPortfolio && myPortfolio.layout && myPortfolio.layout !== 'classic')) row.layout = chosenLayout;
                 // 근거도 같은 방식: 입력했거나 이미 저장돼 있을 때만 보낸다(step6.sql 적용 전에도 저장이 막히지 않게).
@@ -1689,6 +1888,11 @@
                 if (error) throw error;
 
                 pendingAvatarBlob = null;
+                // 저장이 끝난 뒤에 예전 커버 파일 정리(실패는 무시)
+                if (oldCoverPath && oldCoverPath.startsWith(currentUser.id + '/') && coverUrl !== currentCoverUrl) {
+                    try { await sb.storage.from('avatars').remove([oldCoverPath]); } catch (_) { /* 무시 */ }
+                }
+                pendingCoverBlob = null; coverRemoved = false; currentCoverUrl = coverUrl;
                 myPortfolio = normalizePortfolio(row);
                 updateTopNavProfile();
 
@@ -1979,6 +2183,16 @@
             const pvEl = document.getElementById('portfolio-view-section');
             pvEl.dataset.theme = p.theme;
             pvEl.dataset.layout = p.layout;
+            const dz = normalizeDesign(p.design);
+            ['font', 'card', 'pattern'].forEach(k => { if (dz[k]) pvEl.dataset[k] = dz[k]; else delete pvEl.dataset[k]; });
+            ensureFont(dz.font);
+            const pal = dz.custom ? buildCustomPalette(dz.custom) : null;
+            PV_VARS.forEach(v => pvEl.style.removeProperty(v));
+            if (pal) Object.entries(pal).forEach(([k, v]) => pvEl.style.setProperty(k, v));
+            pvEl.dataset.custom = pal ? '1' : '';
+            const coverEl = document.getElementById('view-cover');
+            if (dz.cover) { coverEl.style.backgroundImage = `url("${dz.cover}")`; coverEl.classList.remove('hidden'); }
+            else { coverEl.style.backgroundImage = ''; coverEl.classList.add('hidden'); }
 
             updateLikeButton();
             updateFriendUI();
