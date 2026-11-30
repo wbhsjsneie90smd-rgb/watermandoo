@@ -151,6 +151,30 @@
         .section-box h3 { font-size: 15px; color: #7e22ce; margin-bottom: 8px; }
         .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .tag { background: #f3e8ff; color: #7e22ce; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; border: 1px solid #e9d5ff; }
+
+        /* ===== 포트폴리오 디자인: 색상 테마(data-theme)와 배치(data-layout) ===== */
+        #portfolio-view-section { --pv-accent: #a855f7; --pv-strong: #6b21a8; --pv-mid: #7e22ce; --pv-soft: #faf5ff; --pv-line: #f3e8ff; --pv-tag: #f3e8ff; --pv-tagline: #e9d5ff; --pv-ring: #d8b4fe; }
+        #portfolio-view-section[data-theme="pink"]   { --pv-accent: #ec4899; --pv-strong: #9d174d; --pv-mid: #be185d; --pv-soft: #fdf2f8; --pv-line: #fce7f3; --pv-tag: #fce7f3; --pv-tagline: #fbcfe8; --pv-ring: #f9a8d4; }
+        #portfolio-view-section[data-theme="mint"]   { --pv-accent: #10b981; --pv-strong: #065f46; --pv-mid: #047857; --pv-soft: #ecfdf5; --pv-line: #d1fae5; --pv-tag: #d1fae5; --pv-tagline: #a7f3d0; --pv-ring: #6ee7b7; }
+        #portfolio-view-section[data-theme="sky"]    { --pv-accent: #0ea5e9; --pv-strong: #075985; --pv-mid: #0369a1; --pv-soft: #f0f9ff; --pv-line: #e0f2fe; --pv-tag: #e0f2fe; --pv-tagline: #bae6fd; --pv-ring: #7dd3fc; }
+        #portfolio-view-section[data-theme="sunset"] { --pv-accent: #f97316; --pv-strong: #9a3412; --pv-mid: #c2410c; --pv-soft: #fff7ed; --pv-line: #ffedd5; --pv-tag: #ffedd5; --pv-tagline: #fed7aa; --pv-ring: #fdba74; }
+        #portfolio-view-section .portfolio-header { border-bottom-color: var(--pv-line); }
+        #portfolio-view-section .portfolio-header h2 { color: var(--pv-strong); }
+        #portfolio-view-section .profile-img-preview { border-color: var(--pv-ring); background-color: var(--pv-soft); }
+        #portfolio-view-section .section-box { background: var(--pv-soft); border-color: var(--pv-line); }
+        #portfolio-view-section .section-box h3 { color: var(--pv-mid); }
+        #portfolio-view-section .tag { background: var(--pv-tag); color: var(--pv-mid); border-color: var(--pv-tagline); }
+        #portfolio-view-section .skill-tag-level { border-left-color: var(--pv-ring); color: var(--pv-accent); }
+        #portfolio-view-section[data-layout="grid"] #view-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        #portfolio-view-section[data-layout="grid"] #view-sections .section-box { margin-bottom: 0; min-width: 0; }
+        #portfolio-view-section[data-layout="grid"] #view-sections .section-box:nth-child(-n+2) { grid-column: 1 / -1; }
+        #portfolio-view-section:not([data-theme="lavender"]) .section-box p { color: var(--pv-strong); }
+        #portfolio-view-section[data-layout="minimal"] #view-sections .section-box { background: transparent; border: none; border-bottom: 1px solid var(--pv-tagline); border-radius: 0; padding: 14px 2px; margin-bottom: 0; }
+        #portfolio-view-section[data-layout="minimal"] #view-sections .section-box h3 { font-size: 14px; letter-spacing: 0.3px; }
+        @media (max-width: 560px) { #portfolio-view-section[data-layout="grid"] #view-sections { grid-template-columns: 1fr; } }
+        .theme-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+        .theme-swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #e9d5ff; cursor: pointer; padding: 0; }
+        .theme-swatch.selected { box-shadow: 0 0 0 3px #7e22ce; transform: scale(1.08); }
         
         .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
         .level-btn {
@@ -539,6 +563,20 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label>디자인 색상</label>
+                    <div id="pf-theme-picker" class="theme-picker"></div>
+                    <input type="hidden" id="pf-theme" value="lavender">
+                </div>
+                <div class="form-group">
+                    <label>디자인 배치</label>
+                    <select id="pf-layout">
+                        <option value="classic">차곡차곡 (기본)</option>
+                        <option value="grid">2열 카드</option>
+                        <option value="minimal">심플 라인</option>
+                    </select>
+                    <div class="hint">다른 사람이 내 포트폴리오를 볼 때 이 색상과 배치로 보여요.</div>
+                </div>
+                <div class="form-group">
                     <label>연락처</label>
                     <input type="text" id="pf-contact" required>
                 </div>
@@ -586,10 +624,10 @@
             <div class="portfolio-header">
                 <div class="profile-flex">
                     <img id="view-profile-img" src="" alt="" class="profile-img-preview" style="display:none;">
-                    <div id="view-profile-emoji-fallback" style="display:none; font-size:45px; width:70px; height:70px; display:flex; align-items:center; justify-content:center; background:#faf5ff; border:2px solid #d8b4fe; border-radius:50%;"></div>
+                    <div id="view-profile-emoji-fallback" style="display:none; font-size:45px; width:70px; height:70px; display:flex; align-items:center; justify-content:center; background:var(--pv-soft); border:2px solid var(--pv-ring); border-radius:50%;"></div>
                     <div>
                         <h2 id="view-name"></h2>
-                        <div id="view-job" style="color:#a855f7; font-weight:600; margin-top:2px;"></div>
+                        <div id="view-job" style="color:var(--pv-accent); font-weight:600; margin-top:2px;"></div>
                         <div id="view-intro" style="color:#64748b; font-size:13px; margin-top:4px;"></div>
                     </div>
                 </div>
@@ -608,6 +646,7 @@
                 <button type="button" id="report-pf-btn" class="pill-btn danger hidden" onclick="openReportModal()">🚩 신고</button>
                 <button type="button" id="block-btn" class="pill-btn danger hidden" onclick="handleBlockClick()">🚫 차단</button>
             </div>
+            <div id="view-sections">
             <div class="section-box"><h3>📞 연락처</h3><p id="view-contact"></p></div>
             <div class="section-box">
                 <h3>💡 기술 스택 & 보유 기술</h3>
@@ -619,6 +658,7 @@
             <div class="section-box"><h3>📜 자격증 및 전문 수료증</h3><p id="view-certificates"></p></div>
             <div class="section-box"><h3>🏆 수상 및 대외활동 내역</h3><p id="view-awards"></p></div>
             <div class="section-box"><h3>⭐ 특이사항</h3><p id="view-notes"></p></div>
+            </div>
             
             <!-- Comments Section -->
             <div class="section-box" style="margin-top: 24px;">
@@ -727,7 +767,16 @@
         let pollTimer = null;
 
         // ====== Phase 4 상태 ======
-        const ADMIN_EMAIL = 'wbhsjsneie90smd@gmail.com';
+        // 관리자 여부는 서버(is_admin 함수)가 판단한다. 화면 코드에는 관리자 정보를 두지 않는다.
+        let isAdminFlag = false;
+        const PF_THEMES = [
+            { key: 'lavender', label: '라벤더', color: '#a855f7' },
+            { key: 'pink',     label: '핑크',   color: '#ec4899' },
+            { key: 'mint',     label: '민트',   color: '#10b981' },
+            { key: 'sky',      label: '하늘',   color: '#0ea5e9' },
+            { key: 'sunset',   label: '노을',   color: '#f97316' }
+        ];
+        const PF_LAYOUTS = ['classic', 'grid', 'minimal'];
         const CATEGORIES = ['프론트엔드', '백엔드', '앱/모바일', '디자인', '기획/PM', '데이터/AI', '마케팅', '기타'];
         let exploreCategory = '';
         let friendsCategory = '';
@@ -904,12 +953,24 @@
                 likeCount: row.like_count || 0,
                 commentCount: row.comment_count || 0,
                 isSuspended: !!row.is_suspended,
+                theme: PF_THEMES.some(t => t.key === row.theme) ? row.theme : 'lavender',
+                layout: PF_LAYOUTS.includes(row.layout) ? row.layout : 'classic',
                 createdAt: row.created_at || ''
             };
         }
 
         function isAdminUser() {
-            return !!currentUser && currentUser.email === ADMIN_EMAIL;
+            return !!currentUser && isAdminFlag;
+        }
+
+        // 서버에 관리자인지 물어본다. 실패하면 일반 사용자로 취급한다(안전한 쪽).
+        async function fetchIsAdmin() {
+            try {
+                const { data, error } = await withTimeout(sb.rpc('is_admin'), 5000);
+                return !error && data === true;
+            } catch (err) {
+                return false;
+            }
         }
 
         function userFromAuth(u) {
@@ -923,6 +984,8 @@
             if (/already registered|already been registered/i.test(msg)) return '이미 가입된 이메일입니다.';
             if (/email not confirmed/i.test(msg)) return '이메일 인증이 필요합니다. 메일함을 확인해주세요.';
             if (/not authorized/i.test(msg)) return '지금은 이 이메일로 메일을 보낼 수 없어요. 서버의 메일 발송 설정이 필요합니다.';
+            if (/rate_limit/.test(msg)) return '너무 빠르게 요청하고 있어요. 잠시 뒤에 다시 시도해주세요.';
+            if (/'(theme|layout)' column|column.*(theme|layout)/i.test(msg)) return '디자인 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step5.sql)을 적용하면 사용할 수 있어요.';
             if (/rate limit|too many/i.test(msg) || (err && err.status === 429)) return '요청이 너무 많아요. 잠시 후 다시 시도해주세요.';
             if (/different from the old password/i.test(msg)) return '이전과 다른 비밀번호를 사용해주세요.';
             if (/auth session missing|session.*(expired|missing)/i.test(msg)) return '링크가 만료되었어요. 비밀번호 찾기를 다시 진행해주세요.';
@@ -1183,6 +1246,7 @@
         async function checkUserSession() {
             try {
                 myPortfolio = await withTimeout(fetchMyPortfolio(), 10000);
+                isAdminFlag = await fetchIsAdmin();
                 updateTopNavProfile();
                 startPolling();
                 fetchBlockedIds();
@@ -1222,7 +1286,7 @@
             stopChatPolling();
             unsubscribeRealtime();
             try { if (sb) await sb.auth.signOut(); } catch (err) { /* 무시 */ }
-            currentUser = null; myPortfolio = null; exploreData = [];
+            currentUser = null; myPortfolio = null; exploreData = []; isAdminFlag = false;
             friendsRaw = []; friendItems = []; lastConvList = []; chat = null;
             notifList = []; blockedIds = new Set(); adminReports = [];
             setBadge('nav-msg-badge', 0); setBadge('friends-tab-badge', 0); setBadge('nav-notif-badge', 0);
@@ -1383,6 +1447,8 @@
             document.getElementById('pf-name').value = v('name') || (currentUser ? currentUser.name : '');
             document.getElementById('pf-job').value = v('job');
             document.getElementById('pf-category').value = v('category');
+            setThemeSelection(p && p.theme ? p.theme : 'lavender');
+            document.getElementById('pf-layout').value = (p && p.layout) ? p.layout : 'classic';
             document.getElementById('pf-contact').value = v('contact');
             document.getElementById('pf-intro').value = v('intro');
             document.getElementById('pf-skills').value = v('skills');
@@ -1393,6 +1459,31 @@
             document.getElementById('pf-certificates').value = v('certificates');
             document.getElementById('pf-awards').value = v('awards');
             document.getElementById('pf-notes').value = v('notes');
+        }
+
+        function buildThemePicker() {
+            const box = document.getElementById('pf-theme-picker');
+            if (!box || box.childElementCount > 0) return;
+            PF_THEMES.forEach(t => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'theme-swatch';
+                b.style.background = t.color;
+                b.dataset.theme = t.key;
+                b.title = t.label;
+                b.setAttribute('aria-label', t.label + ' 색상');
+                b.onclick = () => setThemeSelection(t.key);
+                box.appendChild(b);
+            });
+        }
+
+        function setThemeSelection(key) {
+            buildThemePicker();
+            document.getElementById('pf-theme').value = key;
+            document.querySelectorAll('#pf-theme-picker .theme-swatch').forEach(b => {
+                b.classList.toggle('selected', b.dataset.theme === key);
+                b.setAttribute('aria-pressed', b.dataset.theme === key ? 'true' : 'false');
+            });
         }
 
         function openPortfolioForm() {
@@ -1454,6 +1545,12 @@
                     notes: document.getElementById('pf-notes').value.trim(),
                     updated_at: new Date().toISOString()
                 };
+                // 디자인 열은 기본값이 아니거나 이미 저장돼 있을 때만 보낸다.
+                // (서버 설정 step5.sql을 아직 적용하지 않았어도 기본 디자인 사용자는 저장이 막히지 않는다.)
+                const chosenTheme = document.getElementById('pf-theme').value || 'lavender';
+                const chosenLayout = document.getElementById('pf-layout').value || 'classic';
+                if (chosenTheme !== 'lavender' || (myPortfolio && myPortfolio.theme && myPortfolio.theme !== 'lavender')) row.theme = chosenTheme;
+                if (chosenLayout !== 'classic' || (myPortfolio && myPortfolio.layout && myPortfolio.layout !== 'classic')) row.layout = chosenLayout;
                 const { error } = await sb.from('portfolios').upsert(row, { onConflict: 'user_id' });
                 if (error) throw error;
 
@@ -1742,6 +1839,9 @@
                 blockBtn.innerText = blockedIds.has(ownerUid) ? '✅ 차단 해제' : '🚫 차단';
             }
             document.getElementById('suspended-notice').classList.toggle('hidden', !p.isSuspended);
+            const pvEl = document.getElementById('portfolio-view-section');
+            pvEl.dataset.theme = p.theme;
+            pvEl.dataset.layout = p.layout;
 
             updateLikeButton();
             updateFriendUI();
@@ -2837,7 +2937,7 @@
                 }
                 if (event === 'SIGNED_OUT' && currentUser) {
                     stopPolling(); stopChatPolling();
-                    currentUser = null; myPortfolio = null; exploreData = [];
+                    currentUser = null; myPortfolio = null; exploreData = []; isAdminFlag = false;
                     switchView('login');
                 }
             });
