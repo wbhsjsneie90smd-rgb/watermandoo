@@ -175,6 +175,29 @@
         .theme-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
         .theme-swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #e9d5ff; cursor: pointer; padding: 0; }
         .theme-swatch.selected { box-shadow: 0 0 0 3px #7e22ce; transform: scale(1.08); }
+        /* ===== 기술 레벨 신뢰도: 작성 화면 ===== */
+        .skill-block { margin-top: 8px; }
+        .skill-block .skill-level-row { margin-top: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        .skill-guide-line { font-size: 12px; line-height: 1.4; color: #7e22ce; background: #faf5ff; border: 1px solid #f3e8ff; border-top: none; padding: 6px 12px; }
+        .skill-evidence-row { display: flex; gap: 6px; flex-wrap: wrap; background: #faf5ff; border: 1px solid #f3e8ff; border-top: none; border-radius: 0 0 10px 10px; padding: 6px 12px 10px; }
+        .skill-evidence-row input { flex: 1 1 160px; min-width: 0; padding: 6px 10px !important; font-size: 12px !important; border-radius: 8px !important; }
+        .level-guide-row { padding: 8px 0; border-bottom: 1px solid #f3e8ff; font-size: 13px; line-height: 1.5; color: #4a5568; }
+        .level-guide-row b { color: #6b21a8; display: block; }
+        /* ===== 기술 레벨 신뢰도: 보기 화면 ===== */
+        .skill-detail-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .skill-detail-row { background: rgba(255, 255, 255, 0.7); border: 1px solid var(--pv-line); border-radius: 12px; padding: 8px 12px; }
+        .skill-detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+        .skill-detail-name { font-weight: 700; color: var(--pv-strong); font-size: 14px; }
+        .skill-detail-lv { font-size: 12px; font-weight: 700; color: var(--pv-mid); }
+        .trust-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+        .trust-none { color: #4b5563; border-color: #d1d5db; background: #f9fafb; }
+        .trust-evidence { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+        .trust-endorsed { color: #047857; border-color: #a7f3d0; background: #ecfdf5; }
+        .trust-verified { color: #166534; border-color: #86efac; background: #dcfce7; }
+        .skill-detail-note { font-size: 12px; line-height: 1.5; color: #4b5563; margin-top: 4px; word-break: break-all; }
+        .skill-detail-note a { color: var(--pv-mid); font-weight: 600; }
+        .skill-detail-endorse { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 12px; color: var(--pv-mid); }
+        .skill-detail-hint { font-size: 12px; color: #4b5563; margin-top: 10px; }
         
         .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
         .level-btn {
@@ -587,7 +610,8 @@
                 <div class="form-group">
                     <label>보유 기술 (직무 역량 / 스킬명)</label>
                     <input type="text" id="pf-skills" placeholder="예: JavaScript, React, UI/UX 디자인 등" oninput="renderSkillLevelInputs(this.value)" required>
-                    <div class="hint">쉼표(,)로 구분해서 입력하면 아래에 기술별 레벨 선택칸이 생겨요. (Lv.1 입문자 ~ Lv.10 전문가)</div>
+                    <div class="hint">쉼표(,)로 구분해서 입력하면 아래에 기술별 레벨 선택칸이 생겨요. (Lv.1 입문자 ~ Lv.10 전문가) 기술마다 근거 링크와 한 줄 설명을 붙일 수 있어요.</div>
+                    <button type="button" class="pill-btn" onclick="openLevelGuide()" style="margin-top: 6px; padding: 4px 12px; font-size: 12px;">ℹ️ 레벨 기준 보기</button>
                     <div id="skill-levels-container"></div>
                 </div>
                 <div class="form-group">
@@ -649,8 +673,12 @@
             <div id="view-sections">
             <div class="section-box"><h3>📞 연락처</h3><p id="view-contact"></p></div>
             <div class="section-box">
-                <h3>💡 기술 스택 & 보유 기술</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <h3 style="margin-bottom: 0;">💡 기술 스택 & 보유 기술</h3>
+                    <button type="button" class="pill-btn" onclick="openLevelGuide()" style="padding: 4px 10px; font-size: 12px;">ℹ️ 레벨 기준</button>
+                </div>
                 <div class="tag-list" id="view-skills-tags"></div>
+                <div id="view-skills-detail"></div>
             </div>
             <div class="section-box"><h3>💼 경력 사항</h3><p id="view-experience"></p></div>
             <div class="section-box"><h3>🎓 학력 및 교육</h3><p id="view-education"></p></div>
@@ -690,6 +718,15 @@
     </div>
 
     <!-- Report Modal -->
+    <div class="modal-overlay" id="level-guide-modal">
+        <div class="modal-card" style="max-width: 420px; text-align: left; max-height: 80vh; overflow-y: auto;">
+            <h3 style="color: #6b21a8; font-size: 16px; margin-bottom: 6px;">기술 레벨 기준</h3>
+            <div class="hint" style="margin-bottom: 8px;">스스로 정하는 레벨이라서 기준을 함께 보여줘요. 근거 링크를 붙이고 친구의 확인을 받으면 신뢰도가 올라가요.</div>
+            <div id="level-guide-list"></div>
+            <button type="button" class="btn btn-secondary" onclick="closeLevelGuide()" style="margin-top: 12px;">닫기</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="report-modal">
         <div class="modal-card" style="max-width: 400px; text-align: left;">
             <h3 style="color: #6b21a8; font-size: 16px; margin-bottom: 12px;">신고하기</h3>
@@ -811,6 +848,29 @@
         };
         const DEFAULT_SKILL_LEVEL = 5;
         let currentSkillLevels = {};
+        let currentSkillEvidence = {};   // { 기술명: { url, note } }
+        let endorseBusy = false;
+        const SKILL_LEVEL_GUIDE = {
+            1: '이름과 기본 개념을 들어본 정도예요. 튜토리얼을 따라 해본 수준이에요.',
+            2: '기본 사용법을 알고, 예제를 보며 간단한 결과물을 만들 수 있어요.',
+            3: '작은 과제나 연습 프로젝트를 끝까지 완성해 본 경험이 있어요.',
+            4: '자료를 찾아보며 혼자 기능 하나를 만들 수 있어요. 막히면 도움이 필요해요.',
+            5: '일반적인 작업을 스스로 해내고, 문제가 생기면 원인을 찾아 고칠 수 있어요.',
+            6: '프로젝트의 한 부분을 맡아 계획부터 완성까지 해낼 수 있어요.',
+            7: '실무나 팀 프로젝트에서 핵심 부분을 맡고, 다른 사람의 결과물을 검토할 수 있어요.',
+            8: '복잡한 문제를 구조부터 설계해 풀 수 있고, 후배나 동료를 이끌 수 있어요.',
+            9: '깊은 원리까지 이해하고, 팀의 방향을 정하거나 어려운 문제를 해결해 줘요.',
+            10: '해당 분야의 전문가로 인정받고, 다른 사람을 가르치거나 공개된 성과가 있어요.'
+        };
+
+        // 근거 링크: http(s)만 허용. ''=비어 있음, null=잘못된 주소
+        function normalizeEvidenceUrl(raw) {
+            const u = String(raw || '').trim();
+            if (!u) return '';
+            if (u.length > 300 || !/^https?:\/\/[^\s<>"']+$/i.test(u)) return null;
+            return u;
+        }
+        function safeEvidenceUrl(raw) { return normalizeEvidenceUrl(raw) || ''; }
 
         function parseSkills(str) {
             const seen = new Set();
@@ -829,18 +889,29 @@
             return levels;
         }
 
-        // 보유 기술 입력값에 맞춰 기술별 레벨 선택칸 생성
-        function renderSkillLevelInputs(skillsStr, levels) {
+        // 보유 기술 입력값에 맞춰 기술별 레벨 선택칸(+ 기준 안내, 근거 입력칸) 생성
+        function renderSkillLevelInputs(skillsStr, levels, evidence) {
             if (levels) currentSkillLevels = { ...levels };
+            if (evidence) currentSkillEvidence = JSON.parse(JSON.stringify(evidence));
             const container = document.getElementById('skill-levels-container');
             container.innerHTML = '';
             parseSkills(skillsStr).forEach(name => {
+                const block = document.createElement('div');
+                block.className = 'skill-block';
+
                 const row = document.createElement('div');
                 row.className = 'skill-level-row';
 
                 const label = document.createElement('span');
                 label.className = 'skill-level-name';
                 label.textContent = name;
+
+                const guide = document.createElement('div');
+                guide.className = 'skill-guide-line';
+                const updateGuide = () => {
+                    const lv = Number(currentSkillLevels[name]) || DEFAULT_SKILL_LEVEL;
+                    guide.textContent = SKILL_LEVEL_GUIDE[lv] + (lv >= 7 ? ' (이 레벨은 근거 링크를 붙이면 신뢰도가 올라가요)' : '');
+                };
 
                 const select = document.createElement('select');
                 const current = currentSkillLevels[name] || DEFAULT_SKILL_LEVEL;
@@ -851,11 +922,36 @@
                     if (i === Number(current)) opt.selected = true;
                     select.appendChild(opt);
                 }
-                select.onchange = () => { currentSkillLevels[name] = Number(select.value); };
+                select.onchange = () => { currentSkillLevels[name] = Number(select.value); updateGuide(); };
+                updateGuide();
 
                 row.appendChild(label);
                 row.appendChild(select);
-                container.appendChild(row);
+
+                const ev = currentSkillEvidence[name] || {};
+                const evRow = document.createElement('div');
+                evRow.className = 'skill-evidence-row';
+                const urlIn = document.createElement('input');
+                urlIn.type = 'text';
+                urlIn.maxLength = 300;
+                urlIn.placeholder = '근거 링크 (선택) https://...';
+                urlIn.setAttribute('aria-label', name + ' 근거 링크');
+                urlIn.value = ev.url || '';
+                urlIn.oninput = () => { currentSkillEvidence[name] = { ...(currentSkillEvidence[name] || {}), url: urlIn.value }; };
+                const noteIn = document.createElement('input');
+                noteIn.type = 'text';
+                noteIn.maxLength = 80;
+                noteIn.placeholder = '한 줄 설명 (선택)';
+                noteIn.setAttribute('aria-label', name + ' 한 줄 설명');
+                noteIn.value = ev.note || '';
+                noteIn.oninput = () => { currentSkillEvidence[name] = { ...(currentSkillEvidence[name] || {}), note: noteIn.value }; };
+                evRow.appendChild(urlIn);
+                evRow.appendChild(noteIn);
+
+                block.appendChild(row);
+                block.appendChild(guide);
+                block.appendChild(evRow);
+                container.appendChild(block);
             });
         }
 
@@ -864,6 +960,37 @@
             const result = {};
             parseSkills(skillsStr).forEach(name => { result[name] = Number(currentSkillLevels[name]) || DEFAULT_SKILL_LEVEL; });
             return result;
+        }
+
+        // 저장 시: 기술별 근거 정리. 링크가 http(s)가 아니면 오류 문구를 돌려준다.
+        function collectSkillEvidence(skillsStr) {
+            const result = {};
+            for (const name of parseSkills(skillsStr)) {
+                const ev = currentSkillEvidence[name] || {};
+                const url = normalizeEvidenceUrl(ev.url);
+                const note = String(ev.note || '').trim().slice(0, 80);
+                if (url === null) return { error: `'${name}'의 근거 링크는 http:// 또는 https://로 시작하는 올바른 주소여야 해요.` };
+                if (url || note) result[name] = { url, note };
+            }
+            return { evidence: result };
+        }
+
+        function openLevelGuide() {
+            const list = document.getElementById('level-guide-list');
+            list.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const row = document.createElement('div');
+                row.className = 'level-guide-row';
+                const b = document.createElement('b');
+                b.textContent = SKILL_LEVEL_NAMES[i];
+                row.appendChild(b);
+                row.appendChild(document.createTextNode(SKILL_LEVEL_GUIDE[i]));
+                list.appendChild(row);
+            }
+            document.getElementById('level-guide-modal').classList.add('active');
+        }
+        function closeLevelGuide() {
+            document.getElementById('level-guide-modal').classList.remove('active');
         }
 
         function triggerFullScreenBubbleBurst() {
@@ -953,6 +1080,7 @@
                 likeCount: row.like_count || 0,
                 commentCount: row.comment_count || 0,
                 isSuspended: !!row.is_suspended,
+                skillEvidence: (row.skill_evidence && typeof row.skill_evidence === 'object' && !Array.isArray(row.skill_evidence)) ? row.skill_evidence : {},
                 theme: PF_THEMES.some(t => t.key === row.theme) ? row.theme : 'lavender',
                 layout: PF_LAYOUTS.includes(row.layout) ? row.layout : 'classic',
                 createdAt: row.created_at || ''
@@ -986,6 +1114,8 @@
             if (/not authorized/i.test(msg)) return '지금은 이 이메일로 메일을 보낼 수 없어요. 서버의 메일 발송 설정이 필요합니다.';
             if (/rate_limit/.test(msg)) return '너무 빠르게 요청하고 있어요. 잠시 뒤에 다시 시도해주세요.';
             if (/'(theme|layout)' column|column.*(theme|layout)/i.test(msg)) return '디자인 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step5.sql)을 적용하면 사용할 수 있어요.';
+            if (/'skill_evidence' column|column.*skill_evidence/i.test(msg)) return '기술 근거 저장 기능이 아직 서버에 준비되지 않았어요. 관리자가 서버 설정(step6.sql)을 적용하면 사용할 수 있어요.';
+            if (/skill_endorsements/i.test(msg) && (err && (err.code === '42501' || /row-level security/i.test(msg)))) return '친구만 기술 레벨을 확인할 수 있어요.';
             if (/rate limit|too many/i.test(msg) || (err && err.status === 429)) return '요청이 너무 많아요. 잠시 후 다시 시도해주세요.';
             if (/different from the old password/i.test(msg)) return '이전과 다른 비밀번호를 사용해주세요.';
             if (/auth session missing|session.*(expired|missing)/i.test(msg)) return '링크가 만료되었어요. 비밀번호 찾기를 다시 진행해주세요.';
@@ -1452,7 +1582,7 @@
             document.getElementById('pf-contact').value = v('contact');
             document.getElementById('pf-intro').value = v('intro');
             document.getElementById('pf-skills').value = v('skills');
-            renderSkillLevelInputs(v('skills'), p ? getSkillLevels(p) : {});
+            renderSkillLevelInputs(v('skills'), p ? getSkillLevels(p) : {}, p ? (p.skillEvidence || {}) : {});
             document.getElementById('pf-experience').value = v('experience');
             document.getElementById('pf-education').value = v('education');
             document.getElementById('pf-projects').value = v('projects');
@@ -1512,6 +1642,8 @@
             setBusy(form, true);
             try {
                 const isFirstTime = !myPortfolio;
+                const evResult = collectSkillEvidence(document.getElementById('pf-skills').value.trim());
+                if (evResult.error) { showModal(evResult.error); return; }
                 let image = document.getElementById('pf-image-base64').value.trim() || (myPortfolio && myPortfolio.image) || '🥟';
 
                 if (pendingAvatarBlob) {
@@ -1551,6 +1683,8 @@
                 const chosenLayout = document.getElementById('pf-layout').value || 'classic';
                 if (chosenTheme !== 'lavender' || (myPortfolio && myPortfolio.theme && myPortfolio.theme !== 'lavender')) row.theme = chosenTheme;
                 if (chosenLayout !== 'classic' || (myPortfolio && myPortfolio.layout && myPortfolio.layout !== 'classic')) row.layout = chosenLayout;
+                // 근거도 같은 방식: 입력했거나 이미 저장돼 있을 때만 보낸다(step6.sql 적용 전에도 저장이 막히지 않게).
+                if (Object.keys(evResult.evidence).length > 0 || (myPortfolio && myPortfolio.skillEvidence && Object.keys(myPortfolio.skillEvidence).length > 0)) row.skill_evidence = evResult.evidence;
                 const { error } = await sb.from('portfolios').upsert(row, { onConflict: 'user_id' });
                 if (error) throw error;
 
@@ -1584,13 +1718,15 @@
             if (openingPortfolio || !currentUser) return;
             openingPortfolio = true;
             try {
-                const [pf, likeCnt, myLike, comments, friendRes] = await Promise.all([
+                const [pf, likeCnt, myLike, comments, friendRes, endRes] = await Promise.all([
                     sb.from('portfolios').select('*').eq('user_id', uid).maybeSingle(),
                     sb.from('likes').select('*', { count: 'exact', head: true }).eq('portfolio_id', uid),
                     sb.from('likes').select('portfolio_id').eq('portfolio_id', uid).eq('user_id', currentUser.id).maybeSingle(),
                     sb.from('comments').select('id, author_id, author_name, text, created_at, updated_at, parent_id').eq('portfolio_id', uid).order('created_at', { ascending: true }),
                     sb.from('friendships').select('id, requester_id, addressee_id, status')
-                        .or(`requester_id.eq.${uid},addressee_id.eq.${uid}`)
+                        .or(`requester_id.eq.${uid},addressee_id.eq.${uid}`),
+                    // 친구 확인은 부가 정보라서, 서버 설정(step6.sql) 전이거나 실패해도 화면은 그대로 열어요.
+                    sb.from('skill_endorsements').select('skill, level, endorser_id').eq('portfolio_id', uid)
                 ]);
                 const failed = [pf, likeCnt, myLike, comments, friendRes].find(r => r.error);
                 if (failed) throw failed.error;
@@ -1613,7 +1749,8 @@
                     likeCount: likeCnt.count || 0,
                     liked: !!myLike.data,
                     comments: commentRows,
-                    friend: resolveFriendState(friendRes.data, uid)
+                    friend: resolveFriendState(friendRes.data, uid),
+                    endorsements: (endRes && !endRes.error && Array.isArray(endRes.data)) ? endRes.data : []
                 });
                 switchView('portfolio-view');
             } catch (err) {
@@ -1819,7 +1956,7 @@
 
         function renderPortfolio(p, ownerUid, extra) {
             currentViewingUserId = ownerUid;
-            viewState = { likeCount: extra.likeCount, liked: extra.liked, comments: extra.comments, friend: extra.friend || { id: null, status: 'none' }, p };
+            viewState = { likeCount: extra.likeCount, liked: extra.liked, comments: extra.comments, friend: extra.friend || { id: null, status: 'none' }, endorsements: extra.endorsements || [], p };
 
             const editBtn = document.getElementById('view-edit-btn');
             const commentBtn = document.getElementById('open-comment-btn');
@@ -1884,8 +2021,134 @@
                 tag.appendChild(badge);
                 tags.appendChild(tag);
             });
+            renderSkillDetails();
 
             renderComments();
+        }
+
+        // ====== 기술 레벨 신뢰도 (근거 + 친구 확인) ======
+        function renderSkillDetails() {
+            const box = document.getElementById('view-skills-detail');
+            if (!box) return;
+            box.innerHTML = '';
+            const p = viewState && viewState.p;
+            if (!p) return;
+            const names = parseSkills(p.skills);
+            if (names.length === 0) return;
+
+            const levels = getSkillLevels(p);
+            const evidence = p.skillEvidence || {};
+            const isOwn = !!currentUser && currentViewingUserId === currentUser.id;
+            const isFriend = !!(viewState.friend && viewState.friend.status === 'friends');
+            const ends = viewState.endorsements || [];
+
+            const list = document.createElement('div');
+            list.className = 'skill-detail-list';
+            names.forEach(name => {
+                const lv = levels[name] || DEFAULT_SKILL_LEVEL;
+                const ev = evidence[name] || {};
+                const url = safeEvidenceUrl(ev.url);
+                const note = String(ev.note || '').slice(0, 80);
+                // 확인한 시점의 레벨이 지금 레벨과 같은 것만 유효 (본인이 레벨을 올리면 이전 확인은 무효)
+                const valid = ends.filter(e => e.skill === name && Number(e.level) === lv);
+                const mine = currentUser ? ends.find(e => e.skill === name && e.endorser_id === currentUser.id) : null;
+                const mineValid = !!mine && Number(mine.level) === lv;
+
+                const kind = url && valid.length ? 'verified' : url ? 'evidence' : valid.length ? 'endorsed' : 'none';
+                const labels = { verified: '✔ 검증됨', evidence: '🔗 근거 있음', endorsed: '👍 친구 확인', none: '미검증' };
+
+                const row = document.createElement('div');
+                row.className = 'skill-detail-row';
+
+                const head = document.createElement('div');
+                head.className = 'skill-detail-head';
+                const nm = document.createElement('span');
+                nm.className = 'skill-detail-name';
+                nm.textContent = name;
+                const lvEl = document.createElement('span');
+                lvEl.className = 'skill-detail-lv';
+                lvEl.textContent = SKILL_LEVEL_NAMES[lv] || ('Lv.' + lv);
+                const badge = document.createElement('span');
+                badge.className = 'trust-badge trust-' + kind;
+                badge.textContent = labels[kind];
+                head.appendChild(nm); head.appendChild(lvEl); head.appendChild(badge);
+                row.appendChild(head);
+
+                if (url || note) {
+                    const noteEl = document.createElement('div');
+                    noteEl.className = 'skill-detail-note';
+                    if (note) noteEl.appendChild(document.createTextNode(note + (url ? ' ' : '')));
+                    if (url) {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer nofollow';
+                        a.textContent = '근거 링크 ↗';
+                        noteEl.appendChild(a);
+                    }
+                    row.appendChild(noteEl);
+                }
+
+                if (valid.length > 0 || (!isOwn && isFriend)) {
+                    const endEl = document.createElement('div');
+                    endEl.className = 'skill-detail-endorse';
+                    if (valid.length > 0) {
+                        const cnt = document.createElement('span');
+                        cnt.textContent = `👍 친구 ${valid.length}명이 이 레벨을 확인했어요`;
+                        endEl.appendChild(cnt);
+                    }
+                    if (!isOwn && isFriend) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'pill-btn' + (mineValid ? ' on' : '');
+                        btn.style.cssText = 'padding: 3px 10px; font-size: 12px;';
+                        btn.textContent = mineValid ? '내 확인 취소' : (mine ? '레벨이 바뀌었어요 · 다시 확인' : '이 레벨이 맞아요');
+                        btn.onclick = () => toggleEndorse(name);
+                        endEl.appendChild(btn);
+                    }
+                    row.appendChild(endEl);
+                }
+                list.appendChild(row);
+            });
+            box.appendChild(list);
+
+            if (!isOwn && !isFriend) {
+                const hint = document.createElement('div');
+                hint.className = 'skill-detail-hint';
+                hint.textContent = '친구가 되면 이 사람의 기술 레벨이 맞는지 확인해 줄 수 있어요.';
+                box.appendChild(hint);
+            }
+        }
+
+        async function toggleEndorse(skill) {
+            if (!currentUser || !currentViewingUserId || endorseBusy) return;
+            if (!viewState.friend || viewState.friend.status !== 'friends') { showToast('친구만 확인할 수 있어요.'); return; }
+            const uid = currentViewingUserId;
+            const lv = getSkillLevels(viewState.p)[skill] || DEFAULT_SKILL_LEVEL;
+            const ends = viewState.endorsements || [];
+            const mine = ends.find(e => e.skill === skill && e.endorser_id === currentUser.id);
+            endorseBusy = true;
+            try {
+                if (mine) {
+                    const { error } = await sb.from('skill_endorsements').delete()
+                        .eq('portfolio_id', uid).eq('skill', skill).eq('endorser_id', currentUser.id);
+                    if (error) throw error;
+                    viewState.endorsements = ends.filter(e => e !== mine);
+                }
+                if (!mine || Number(mine.level) !== lv) {
+                    const { error } = await sb.from('skill_endorsements').insert({ portfolio_id: uid, skill, level: lv, endorser_id: currentUser.id });
+                    if (error) throw error;
+                    viewState.endorsements = (viewState.endorsements || []).concat([{ skill, level: lv, endorser_id: currentUser.id }]);
+                    showToast('확인했어요.');
+                } else {
+                    showToast('확인을 취소했어요.');
+                }
+                renderSkillDetails();
+            } catch (err) {
+                showModal(friendlyError(err));
+            } finally {
+                endorseBusy = false;
+            }
         }
 
         // ====== 좋아요 / 코멘트 ======
@@ -2053,13 +2316,14 @@
             const declineBtn = document.getElementById('friend-decline-btn');
             msgBtn.classList.toggle('hidden', isOwn);
             friendBtn.classList.toggle('hidden', isOwn);
-            if (isOwn) { declineBtn.classList.add('hidden'); return; }
+            if (isOwn) { declineBtn.classList.add('hidden'); renderSkillDetails(); return; }
 
             const st = viewState.friend.status;
             friendBtn.className = 'pill-btn' + (st === 'friends' ? ' on' : '');
             friendBtn.innerText = { none: '👥 친구 추가', sent: '⏳ 요청 보냄 (취소)', received: '✅ 친구 요청 수락', friends: '🤝 친구' }[st];
             friendBtn.title = st === 'friends' ? '눌러서 친구 해제' : '';
             declineBtn.classList.toggle('hidden', st !== 'received');
+            renderSkillDetails();
         }
 
         function handleFriendClick() {
