@@ -1662,7 +1662,20 @@
                 container.innerHTML = `<div style="text-align: center; color: #9333ea; font-size: 13px; padding: 20px;">${escapeHtml(friendlyError(error))}</div>`;
                 return;
             }
-            exploreData = (data || []).map(normalizePortfolio);
+            let rows = data || [];
+            // 서버의 목록용 화면(portfolio_stats)이 분야(category) 열을 담고 있지 않아도 분야 필터가 되도록,
+            // 그럴 때만 portfolios에서 분야만 따로 가져와 합친다.
+            if (rows.length > 0 && !rows.some(r => Object.prototype.hasOwnProperty.call(r, 'category'))) {
+                try {
+                    const cat = await sb.from('portfolios').select('user_id, category').limit(500);
+                    if (!cat.error && Array.isArray(cat.data)) {
+                        const map = new Map(cat.data.map(r => [r.user_id, r.category]));
+                        rows = rows.map(r => ({ ...r, category: map.get(r.user_id) || null }));
+                    }
+                } catch (_) { /* 무시: 분야 없이 보여줘요 */ }
+                if (token !== exploreToken) return;
+            }
+            exploreData = rows.map(normalizePortfolio);
             handleSearch(document.getElementById('search-input').value);
         }
 
