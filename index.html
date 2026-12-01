@@ -550,7 +550,7 @@
             <div id="explore-category-chips" class="chip-row"></div>
             <div class="form-group" style="position: relative; margin-bottom: 4px;">
                 <span style="position: absolute; left: 16px; top: 38%; transform: translateY(-50%); font-size: 16px; pointer-events: none; z-index: 2;">🔍</span>
-                <input type="text" id="search-input" placeholder="쉼표(,)로 구분하여 검색어 입력 (예: 프론트엔드, React, 김)" oninput="handleSearch(this.value)" style="padding-left: 44px;">
+                <input type="text" id="search-input" placeholder="쉼표(,)로 구분하여 검색어 입력 (예: 영상 편집, 요리, React, 김)" oninput="handleSearch(this.value)" style="padding-left: 44px;">
             </div>
             <div style="font-size: 11px; color: #a855f7; margin-top: 8px; margin-bottom: 16px; text-align: left; padding-left: 4px;">
                 * 쉼표(,)로 구분된 모든 검색어가 포함된 포트폴리오만 검색됩니다.
@@ -638,21 +638,12 @@
                 </div>
                 <div class="form-group">
                     <label>포지션</label>
-                    <input type="text" id="pf-job" placeholder="예: 프론트엔드 개발자" required>
+                    <input type="text" id="pf-job" placeholder="예: 프론트엔드 개발자, 요리사, 영상 편집자" required>
                 </div>
                 <div class="form-group">
                     <label>카테고리</label>
-                    <select id="pf-category">
-                        <option value="">선택 안 함</option>
-                        <option value="프론트엔드">프론트엔드</option>
-                        <option value="백엔드">백엔드</option>
-                        <option value="앱/모바일">앱/모바일</option>
-                        <option value="디자인">디자인</option>
-                        <option value="기획/PM">기획/PM</option>
-                        <option value="데이터/AI">데이터/AI</option>
-                        <option value="마케팅">마케팅</option>
-                        <option value="기타">기타</option>
-                    </select>
+                    <select id="pf-category"></select>
+                    <div class="hint">큰 분야만 골라요. 세부 분야는 위의 '직무'에 자유롭게 적어 주세요. (예: 요리사, 영상 편집자, 간호사)</div>
                 </div>
                 <div class="design-group">
                     <div class="group-title">🎨 포트폴리오 디자인</div>
@@ -1010,7 +1001,21 @@
             };
         }
         const PF_LAYOUTS = ['classic', 'grid', 'minimal'];
-        const CATEGORIES = ['프론트엔드', '백엔드', '앱/모바일', '디자인', '기획/PM', '데이터/AI', '마케팅', '기타'];
+        const CATEGORIES = ['IT/개발', '디자인', '기획/경영', '마케팅/광고', '영상/미디어', '음악/공연', '글/콘텐츠', '교육/연구', '의료/보건', '공학/제조', '금융/회계', '법률/행정', '서비스/요리', '스포츠/건강', '기타'];
+        // 예전에 저장된 세부 분류는 서버 값을 건드리지 않고 화면에서만 큰 분야로 묶어 보여준다.
+        const LEGACY_CATEGORY_MAP = { '프론트엔드': 'IT/개발', '백엔드': 'IT/개발', '앱/모바일': 'IT/개발', '데이터/AI': 'IT/개발', '기획/PM': '기획/경영', '마케팅': '마케팅/광고' };
+        function mapCategory(c) {
+            const x = String(c || '');
+            return LEGACY_CATEGORY_MAP[x] || x;
+        }
+        function buildCategorySelect() {
+            const sel = document.getElementById('pf-category');
+            if (!sel || sel.options.length > 0) return;
+            const none = document.createElement('option');
+            none.value = ''; none.textContent = '선택 안 함';
+            sel.appendChild(none);
+            CATEGORIES.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+        }
         let exploreCategory = '';
         let friendsCategory = '';
         let notifList = [];
@@ -1262,7 +1267,7 @@
                 displayName: row.display_name || '',
                 name: row.name || '',
                 job: row.job || '',
-                category: row.category || '',
+                category: mapCategory(row.category),
                 contact: row.contact || '',
                 intro: row.intro || '',
                 skills: row.skills || '',
@@ -1768,6 +1773,7 @@
 
         // ====== 포트폴리오 작성 / 수정 ======
         function fillForm(p) {
+            buildCategorySelect();
             const v = (k) => (p && p[k]) || '';
             pendingAvatarBlob = null;
             document.getElementById('pf-image-base64').value = v('image');
